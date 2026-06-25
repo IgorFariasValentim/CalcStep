@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CalcStep — Calculadora de Cálculo Passo a Passo</title>
+  <meta name="description" content="Aprenda derivadas e integrais de forma didática com o CalcStep, visualizando cada regra aplicada passo a passo com explicações detalhadas.">
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  
+  <!-- KaTeX for LaTeX rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- App Styles & Solver -->
+  <link rel="stylesheet" href="style.css">
+  <script src="solver.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <!-- Ambient background glow elements -->
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+
+  <!-- Hidden Easter Egg Hammer -->
+  <div id="secret-hammer" class="secret-hammer" draggable="false" title="Arraste e solte sobre a calculadora para quebrar barreiras...">
+    <div class="hammer-icon-wrapper">
+      <i data-lucide="hammer"></i>
+    </div>
+    <span class="hammer-label">Arraste-me</span>
+  </div>
+
+  <!-- Floating Ghost Spirit -->
+  <div id="floating-ghost" class="floating-ghost" style="display: none;">
+    <div class="ghost-eyes"></div>
+    <div class="ghost-mouth"></div>
+  </div>
+
+  <!-- Repair Easter Egg Button -->
+  <div id="secret-repair" class="secret-hammer secret-repair" style="display: none;" title="Clique para consertar a calculadora e trancar o portal...">
+    <div class="hammer-icon-wrapper" style="background: rgba(16, 185, 129, 0.85); border-color: rgba(16, 185, 129, 0.3);">
+      <i data-lucide="wrench"></i>
+    </div>
+    <span class="hammer-label">Consertar</span>
+  </div>
+
+  <div class="container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="logo">
+        <span class="logo-icon">∫</span>
+        <span class="logo-text">Calc<span>Step</span></span>
+      </div>
+      <p class="tagline">Calculadora passo a passo de derivadas e integrais para estudantes de engenharia e ciências.</p>
+    </header>
+
+    <!-- MULTIDISCIPLINARY HUB (Initially Hidden) -->
+    <section class="hub-section" id="hub-section" style="display: none;">
+      <div class="hub-header">
+        <div id="hub-ghost" class="hub-ghost" title="Eu sobrevivi! Agora sou um fantasma sábio...">
+          <div class="eye eye-left"><div class="pupil"></div></div>
+          <div class="eye eye-right"><div class="pupil"></div></div>
+          <div class="mouth"></div>
+        </div>
+        <i data-lucide="layout-grid"></i>
+        <h2>MindStep — Hub Multidisciplinar</h2>
+        <p>A física, a astrofísica e a filosofia também seguem passos racionais de resolução. Escolha um universo:</p>
+      </div>
+      <div class="hub-grid">
+        <div class="hub-card math" id="hub-card-math">
+          <div class="hub-card-glow"></div>
+          <div class="hub-card-icon"><i data-lucide="binary"></i></div>
+          <h3>Cálculo Matemático</h3>
+          <p>Derivadas, integrais e simbologia resolvidas passo a passo.</p>
+          <span class="hub-card-action">Entrar <i data-lucide="arrow-right"></i></span>
+        </div>
+        <div class="hub-card physics" id="hub-card-physics">
+          <div class="hub-card-glow"></div>
+          <div class="hub-card-icon"><i data-lucide="rocket"></i></div>
+          <h3>Física Mecânica</h3>
+          <p>Trajetórias de projéteis e decomposição de forças passo a passo.</p>
+          <span class="hub-card-action">Explorar <i data-lucide="arrow-right"></i></span>
+        </div>
+        <div class="hub-card astro" id="hub-card-astro">
+          <div class="hub-card-glow"></div>
+          <div class="hub-card-icon"><i data-lucide="orbit"></i></div>
+          <h3>Astrofísica</h3>
+          <p>Simulador de gravitação, velocidade orbital e leis de Kepler.</p>
+          <span class="hub-card-action">Simular <i data-lucide="arrow-right"></i></span>
+        </div>
+        <div class="hub-card philosophy" id="hub-card-philosophy">
+          <div class="hub-card-glow"></div>
+          <div class="hub-card-icon"><i data-lucide="compass"></i></div>
+          <h3>Filosofia Dialética</h3>
+          <p>Interaja com grandes filósofos no passo a passo socrático.</p>
+          <span class="hub-card-action">Dialogar <i data-lucide="arrow-right"></i></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- CALCULATOR MAIN CARD -->
+    <main class="main-card" id="calc-card">
+      <div class="card-header-actions" id="calc-header-actions" style="display: none;">
+        <button class="back-to-hub-btn"><i data-lucide="layout-grid"></i> Menu Hub</button>
+      </div>
+
+      <!-- Interactive Mascot Face -->
+      <div id="calc-face" class="calc-face" title="Eu sinto quando você se aproxima...">
+        <div class="eye eye-left" id="eye-left">
+          <div class="pupil" id="pupil-left"></div>
+        </div>
+        <div class="eye eye-right" id="eye-right">
+          <div class="pupil" id="pupil-right"></div>
+        </div>
+        <div class="mouth" id="calc-mouth"></div>
+      </div>
+
+      <!-- Cracks SVG overlay (initially hidden) -->
+      <svg id="calc-cracks" class="calc-cracks" viewBox="0 0 100 100" preserveAspectRatio="none" style="display: none;">
+        <path d="M50,15 L52,22 L48,30 L55,38 L45,45 L50,60 L46,75 L52,90" />
+        <path d="M52,30 L65,28 L78,35 L92,30" />
+        <path d="M48,30 L32,32 L20,28 L8,32" />
+        <path d="M55,38 L68,45 L78,55 L88,60" />
+        <path d="M45,45 L30,48 L18,58 L5,62" />
+        <path d="M50,60 L62,68 L70,78 L78,85" />
+        <path d="M46,75 L32,80 L22,88 L10,92" />
+      </svg>
+      
+      <!-- Operation Selection Tabs -->
+      <div class="operation-selector">
+        <button class="selector-btn active" data-op="derive" id="btn-derive">
+          <i data-lucide="chevrons-right"></i>
+          Derivada <span class="math-sym">d/dx</span>
+        </button>
+        <button class="selector-btn" data-op="integrate" id="btn-integrate">
+          <i data-lucide="sigma"></i>
+          Integral <span class="math-sym">&int; dx</span>
+        </button>
+      </div>
+
+      <!-- Input Section -->
+      <section class="input-section">
+        <label for="math-input" class="sr-only">Digite a expressão matemática</label>
+        <div class="input-wrapper">
+          <div class="prefix-symbol" id="input-prefix">d/dx [</div>
+          <input 
+            type="text" 
+            id="math-input" 
+            placeholder="Ex: 3x^2 - 5x + 4" 
+            autocomplete="off" 
+            autocorrect="off" 
+            autocapitalize="off" 
+            spellcheck="false"
+          >
+          <div class="suffix-symbol" id="input-suffix">]</div>
+          <button id="clear-btn" title="Limpar campo" aria-label="Limpar campo">
+            <i data-lucide="x"></i>
+          </button>
+        </div>
+
+        <!-- Interactive Virtual Math Keyboard -->
+        <div class="virtual-keyboard">
+          <button class="key-btn" data-value="x">x</button>
+          <button class="key-btn" data-value="^2">x²</button>
+          <button class="key-btn" data-value="^">xⁿ</button>
+          <button class="key-btn" data-value="sin(x)">sin</button>
+          <button class="key-btn" data-value="cos(x)">cos</button>
+          <button class="key-btn" data-value="e^x">eˣ</button>
+          <button class="key-btn" data-value=" + ">+</button>
+          <button class="key-btn" data-value=" - ">-</button>
+          <button class="key-btn" data-value="*">*</button>
+          <button class="key-btn" data-value="1/x">1/x</button>
+          <button class="key-btn" data-value="1">1</button>
+          <button class="key-btn" data-value="2">2</button>
+          <button class="key-btn" data-value="3">3</button>
+          <button class="key-btn" data-value="4">4</button>
+          <button class="key-btn" data-value="5">5</button>
+          <button class="key-btn action-btn" id="key-backspace" title="Apagar último caractere">
+            <i data-lucide="delete"></i>
+          </button>
+        </div>
+
+        <!-- Action Button -->
+        <button id="solve-btn" class="glow-button">
+          <span>Calcular Passo a Passo</span>
+          <i data-lucide="sparkles"></i>
+        </button>
+      </section>
+
+      <!-- Steps & Solution Output Section -->
+      <section class="solution-section" id="solution-section" style="display: none;">
+        <div class="section-title">
+          <i data-lucide="list-ordered"></i>
+          <h2>Resolução Passo a Passo</h2>
+        </div>
+        
+        <!-- Live-updating LaTeX preview of input -->
+        <div class="expression-preview">
+          <span class="preview-label">Expressão:</span>
+          <span id="preview-math"></span>
+        </div>
+
+        <!-- Steps container -->
+        <div class="steps-container" id="steps-container">
+          <!-- Dynamically generated step cards will go here -->
+        </div>
+
+        <!-- Visual Analytics / Canvas Graph -->
+        <div class="graph-card">
+          <div class="graph-header">
+            <div>
+              <h3>Esboço do Comportamento Gráfico</h3>
+              <p>Visualização de $f(x)$ (linha sólida) e seu resultado (linha tracejada)</p>
+            </div>
+            <button id="toggle-graph" class="icon-button" title="Minimizar gráfico">
+              <i data-lucide="eye"></i>
+            </button>
+          </div>
+          <div class="graph-wrapper" id="graph-wrapper">
+            <canvas id="graph-canvas"></canvas>
+            <div class="graph-legend">
+              <span class="legend-item original"><span class="legend-line"></span> f(x) (Original)</span>
+              <span class="legend-item result"><span class="legend-line dashed"></span> Resultado</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Empty State / Welcome Screen -->
+      <section class="empty-state" id="empty-state">
+        <div class="empty-icon-wrapper">
+          <i data-lucide="graduation-cap"></i>
+        </div>
+        <h3>Pronto para aprender?</h3>
+        <p>Digite uma função acima ou escolha um dos nossos exemplos rápidos:</p>
+        <div class="examples-grid">
+          <button class="example-chip" data-expr="3x^2 - 5x + 4" data-op="derive">Derivada de 3x² - 5x + 4</button>
+          <button class="example-chip" data-expr="sin(x) + cos(x)" data-op="derive">Derivada de sin(x) + cos(x)</button>
+          <button class="example-chip" data-expr="4x^3 - 2x" data-op="integrate">Integral de 4x³ - 2x</button>
+          <button class="example-chip" data-expr="e^x + 5" data-op="integrate">Integral de eˣ + 5</button>
+        </div>
+      </section>
+
+      <!-- Math Rule Info Panel (Tooltip / Side Card) -->
+      <div id="rule-tooltip" class="rule-tooltip" style="display: none;">
+        <h4 id="tooltip-title">Regra de Derivação</h4>
+        <div id="tooltip-formula" class="tooltip-math"></div>
+        <p id="tooltip-description">Descrição detalhada da regra aplicada.</p>
+        <div class="tooltip-arrow"></div>
+      </div>
+    </main>
+
+    <!-- PHYSICS MODULE -->
+    <section class="main-card module-card" id="physics-module" style="display: none;">
+      <div class="module-header">
+        <button class="back-to-hub-btn"><i data-lucide="arrow-left"></i> Menu Hub</button>
+        <h2>Física: Lançamento de Projéteis</h2>
+      </div>
+      <p class="module-intro">Simule o lançamento de um objeto e veja as equações de movimento e decomposição de velocidade passo a passo.</p>
+      
+      <div class="simulator-layout">
+        <div class="simulator-controls">
+          <div class="control-group">
+            <label for="phy-velocity">Velocidade Inicial ($v_0$): <span id="val-phy-velocity" class="badge">20</span> m/s</label>
+            <input type="range" id="phy-velocity" min="5" max="40" value="20" class="neon-slider">
+          </div>
+          <div class="control-group">
+            <label for="phy-angle">Ângulo ($\theta$): <span id="val-phy-angle" class="badge">45</span>°</label>
+            <input type="range" id="phy-angle" min="0" max="90" value="45" class="neon-slider">
+          </div>
+          <div class="control-group">
+            <label for="phy-gravity">Aceleração da Gravidade ($g$): <span id="val-phy-gravity" class="badge">9.8</span> m/s²</label>
+            <input type="range" id="phy-gravity" min="1.6" max="25" step="0.1" value="9.8" class="neon-slider">
+          </div>
+          <button id="run-physics" class="glow-button secondary">
+            <span>Simular Lançamento</span>
+            <i data-lucide="play"></i>
+          </button>
+        </div>
+        <div class="canvas-container">
+          <canvas id="physics-canvas"></canvas>
+        </div>
+      </div>
+
+      <div class="steps-container" id="physics-steps"></div>
+    </section>
+
+    <!-- ASTROPHYSICS MODULE -->
+    <section class="main-card module-card" id="astro-module" style="display: none;">
+      <div class="module-header">
+        <button class="back-to-hub-btn"><i data-lucide="arrow-left"></i> Menu Hub</button>
+        <h2>Astrofísica: Órbitas Gravitacionais</h2>
+      </div>
+      <p class="module-intro">Altere a massa e velocidade para observar órbitas elípticas e a conservação de área em tempos iguais (2ª Lei de Kepler).</p>
+      
+      <div class="simulator-layout">
+        <div class="simulator-controls">
+          <div class="control-group">
+            <label for="astro-speed">Velocidade Orbital ($v_{orb}$): <span id="val-astro-speed" class="badge">1.3</span> km/s</label>
+            <input type="range" id="astro-speed" min="0.5" max="2.5" step="0.1" value="1.3" class="neon-slider">
+          </div>
+          <div class="control-group">
+            <label for="astro-mass">Massa da Estrela ($M$): <span id="val-astro-mass" class="badge">1.0</span> M☉</label>
+            <input type="range" id="astro-mass" min="0.5" max="3.0" step="0.1" value="1.0" class="neon-slider">
+          </div>
+          <button id="run-astro" class="glow-button tertiary">
+            <span>Simular Gravitação</span>
+            <i data-lucide="orbit"></i>
+          </button>
+        </div>
+        <div class="canvas-container">
+          <canvas id="astro-canvas"></canvas>
+        </div>
+      </div>
+
+      <div class="steps-container" id="astro-steps"></div>
+    </section>
+
+    <!-- PHILOSOPHY MODULE -->
+    <section class="main-card module-card" id="philosophy-module" style="display: none;">
+      <div class="module-header">
+        <button class="back-to-hub-btn"><i data-lucide="arrow-left"></i> Menu Hub</button>
+        <h2>Filosofia: O Método Dialético</h2>
+      </div>
+      <p class="module-intro">Escolha um filósofo e faça perguntas para entender o passo a passo da tese, antítese e síntese lógica.</p>
+      
+      <div class="philosophy-layout">
+        <div class="philosophers-selector">
+          <button class="philosopher-btn active" data-philo="socrates">
+            <i data-lucide="graduation-cap"></i> Sócrates (Maiêutica)
+          </button>
+          <button class="philosopher-btn" data-philo="kant">
+            <i data-lucide="award"></i> Kant (Imperativo)
+          </button>
+          <button class="philosopher-btn" data-philo="nietzsche">
+            <i data-lucide="flame"></i> Nietzsche (Genealogia)
+          </button>
+        </div>
+        
+        <div class="dialogue-box">
+          <div class="dialogue-chat" id="dialogue-chat">
+            <!-- Dynamic dialogues go here -->
+          </div>
+          <div class="dialogue-options" id="dialogue-options">
+            <!-- Dynamic choice buttons go here -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <p>&copy; 2026 CalcStep. Projetado com foco em UX educacional e design system premium.</p>
+    </footer>
+  </div>
+</body>
+</html>
