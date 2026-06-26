@@ -20,8 +20,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const inputSuffix = document.getElementById('input-suffix');
   const clearBtn = document.getElementById('clear-btn');
   const solveBtn = document.getElementById('solve-btn');
-  const keyBtns = document.querySelectorAll('.key-btn:not(#key-backspace)');
+  const keyBtns = document.querySelectorAll('.key-btn:not(#key-backspace):not(#key-equals)');
   const keyBackspace = document.getElementById('key-backspace');
+  const keyEquals = document.getElementById('key-equals');
+  const equalsIndicator = document.getElementById('equals-indicator');
+  const displayResultValue = document.getElementById('display-result-value');
   const solutionSection = document.getElementById('solution-section');
   const emptyState = document.getElementById('empty-state');
   const previewMath = document.getElementById('preview-math');
@@ -189,8 +192,14 @@ document.addEventListener('DOMContentLoaded', () => {
     updateInputPreview();
   });
 
+  function resetDisplayResult() {
+    if (equalsIndicator) equalsIndicator.style.display = 'none';
+    if (displayResultValue) displayResultValue.innerHTML = '';
+  }
+
   // Live KaTeX preview of current input expression
   function updateInputPreview() {
+    resetDisplayResult();
     const val = mathInput.value.trim();
     if (!val) {
       previewMath.innerHTML = '';
@@ -233,6 +242,21 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+  // Bind Equals Button in Virtual Keyboard
+  if (keyEquals) {
+    keyEquals.addEventListener('click', () => {
+      solveBtn.click();
+    });
+  }
+
+  // Bind Physical Enter Key
+  mathInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      solveBtn.click();
+    }
+  });
+
   // Solve Calculation
   solveBtn.addEventListener('click', () => {
     const expr = mathInput.value.trim();
@@ -259,6 +283,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (solution.error) {
         finalResultCard.style.display = 'none';
+        resetDisplayResult();
         stepsContainer.innerHTML = `
           <div class="step-card" style="border-left-color: var(--error); border-left-width: 4px; border-left-style: solid;">
             <div class="step-header">
@@ -271,6 +296,20 @@ document.addEventListener('DOMContentLoaded', () => {
           </div>
         `;
         return;
+      }
+
+      // Display result on the calculator screen
+      if (equalsIndicator && displayResultValue) {
+        equalsIndicator.style.display = 'inline';
+        let displayResultLatex = '';
+        if (currentOperation === 'general') {
+          displayResultLatex = solution.result;
+        } else if (currentOperation === 'derive') {
+          displayResultLatex = `f'(x) = ${solution.result}`;
+        } else {
+          displayResultLatex = `F(x) = ${solution.result}`;
+        }
+        renderKatexSecurely(displayResultLatex, displayResultValue);
       }
 
       // Display Final Result Card

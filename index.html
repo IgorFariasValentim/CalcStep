@@ -55,10 +55,10 @@
     <!-- Header -->
     <header class="app-header">
       <div class="logo">
-        <span class="logo-icon">∫</span>
+        <span class="logo-icon">⚡</span>
         <span class="logo-text">Calc<span>Step</span></span>
       </div>
-      <p class="tagline">Calculadora passo a passo de derivadas e integrais para estudantes de engenharia e ciências.</p>
+      <p class="tagline">Calculadora inteligente passo a passo para qualquer tipo de conta. Faça cálculos básicos ou selecione recursos avançados sob demanda.</p>
     </header>
 
     <!-- MULTIDISCIPLINARY HUB (Initially Hidden) -->
@@ -148,36 +148,50 @@
       <div class="operation-selector">
         <button class="selector-btn active" data-op="general" id="btn-general">
           <i data-lucide="calculator"></i>
-          Geral <span class="math-sym">Aritmética</span>
+          Padrão <span class="math-sym">Base</span>
         </button>
         <button class="selector-btn" data-op="derive" id="btn-derive">
           <i data-lucide="chevrons-right"></i>
-          Derivada <span class="math-sym">d/dx</span>
+          Derivada <span class="math-sym">Adicional</span>
         </button>
         <button class="selector-btn" data-op="integrate" id="btn-integrate">
           <i data-lucide="sigma"></i>
-          Integral <span class="math-sym">&int; dx</span>
+          Integral <span class="math-sym">Adicional</span>
         </button>
       </div>
 
-      <!-- Input Section -->
+      <!-- Input Section (Calculator Screen style) -->
       <section class="input-section">
         <label for="math-input" class="sr-only">Digite a expressão matemática</label>
-        <div class="input-wrapper">
-          <div class="prefix-symbol" id="input-prefix"></div>
-          <input 
-            type="text" 
-            id="math-input" 
-            placeholder="Ex: 2 + 3 * sqrt(16)" 
-            autocomplete="off" 
-            autocorrect="off" 
-            autocapitalize="off" 
-            spellcheck="false"
-          >
-          <div class="suffix-symbol" id="input-suffix"></div>
-          <button id="clear-btn" title="Limpar campo" aria-label="Limpar campo">
-            <i data-lucide="x"></i>
-          </button>
+        <div class="calculator-display">
+          <!-- Top Line: Input expression -->
+          <div class="display-input-row">
+            <span class="prefix-symbol" id="input-prefix"></span>
+            <input 
+              type="text" 
+              id="math-input" 
+              placeholder="Ex: 2 + 3 * sqrt(16)" 
+              autocomplete="off" 
+              autocorrect="off" 
+              autocapitalize="off" 
+              spellcheck="false"
+            >
+            <span class="suffix-symbol" id="input-suffix"></span>
+            <button id="clear-btn" title="Limpar campo" aria-label="Limpar campo">
+              <i data-lucide="x"></i>
+            </button>
+          </div>
+          
+          <!-- Live Math LaTeX Preview Row -->
+          <div class="display-preview-row">
+            <span id="preview-math"></span>
+          </div>
+
+          <!-- Bottom Line: Result output -->
+          <div class="display-result-row">
+            <span class="equals-indicator" id="equals-indicator" style="display: none;">=</span>
+            <span class="result-value" id="display-result-value"></span>
+          </div>
         </div>
 
         <!-- Interactive Virtual Math Keyboard -->
@@ -219,6 +233,11 @@
           <button class="key-btn" data-value="0">0</button>
           <button class="key-btn" data-value=".">.</button>
           <button class="key-btn" data-value=" + ">+</button>
+
+          <!-- Row 5: Equals / Calculate Action -->
+          <button class="key-btn action-btn key-equals-btn" id="key-equals" title="Calcular">
+            =
+          </button>
         </div>
 
         <!-- Action Button -->
@@ -235,11 +254,7 @@
           <h2>Resolução Passo a Passo</h2>
         </div>
         
-        <!-- Live-updating LaTeX preview of input -->
-        <div class="expression-preview">
-          <span class="preview-label">Expressão:</span>
-          <span id="preview-math"></span>
-        </div>
+        <!-- Preview is now displayed directly on the screen above -->
 
         <!-- Dedicated Beautiful Final Result Card -->
         <div class="final-result-card">
@@ -281,10 +296,10 @@
       <!-- Empty State / Welcome Screen -->
       <section class="empty-state" id="empty-state">
         <div class="empty-icon-wrapper">
-          <i data-lucide="graduation-cap"></i>
+          <i data-lucide="calculator"></i>
         </div>
-        <h3>Pronto para aprender?</h3>
-        <p>Digite uma função acima ou escolha um dos nossos exemplos rápidos:</p>
+        <h3>Pronto para calcular?</h3>
+        <p>Digite uma conta ou função acima, ou escolha um dos nossos exemplos rápidos:</p>
         <div class="examples-grid">
           <button class="example-chip" data-expr="2 * sin(pi/2) + sqrt(16)" data-op="general">Calcular: 2*sin(π/2) + √16</button>
           <button class="example-chip" data-expr="5 * 4 - 3" data-op="general">Calcular: 5 * 4 - 3</button>
