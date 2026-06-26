@@ -19,7 +19,10 @@
   --color-derive: #06b6d4;
   --color-derive-glow: rgba(6, 182, 212, 0.2);
   --color-derive-gradient: linear-gradient(135deg, #06b6d4 0%, #3b82f6 100%);
-  
+  --color-general: #8b5cf6;
+  --color-general-glow: rgba(139, 92, 246, 0.2);
+  --color-general-gradient: linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%);
+
   --color-integrate: #10b981;
   --color-integrate-glow: rgba(16, 185, 129, 0.2);
   --color-integrate-gradient: linear-gradient(135deg, #10b981 0%, #059669 100%);
@@ -37,10 +40,10 @@
   --color-philosophy-glow: rgba(217, 119, 6, 0.2);
   --color-philosophy-gradient: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
 
-  /* Accent States (Defaults to calculus derive) */
-  --accent-color: var(--color-derive);
-  --accent-glow: var(--color-derive-glow);
-  --accent-gradient: var(--color-derive-gradient);
+  /* Accent States (Defaults to general) */
+  --accent-color: var(--color-general);
+  --accent-glow: var(--color-general-glow);
+  --accent-gradient: var(--color-general-gradient);
 
   /* Status Colors */
   --text-primary: #f8fafc;
@@ -466,6 +469,16 @@ body {
   background: rgba(255, 255, 255, 0.03);
 }
 
+.selector-btn.active[data-op="general"] {
+  background: var(--color-general-gradient);
+  color: #0b0f19;
+}
+
+.selector-btn.active[data-op="general"] .math-sym {
+  background: rgba(11, 15, 25, 0.15);
+  color: #0b0f19;
+}
+
 .selector-btn.active[data-op="derive"] {
   background: var(--color-derive-gradient);
   color: #0b0f19;
@@ -562,7 +575,7 @@ body {
 /* Virtual Keyboard */
 .virtual-keyboard {
   display: grid;
-  grid-template-columns: repeat(8, 1fr);
+  grid-template-columns: repeat(7, 1fr);
   gap: 8px;
   background: rgba(10, 15, 30, 0.3);
   padding: 10px;
@@ -1339,6 +1352,16 @@ body {
   .virtual-keyboard {
     grid-template-columns: repeat(4, 1fr);
   }
+
+  .selector-btn {
+    font-size: 0.8rem;
+    padding: 10px 4px;
+    gap: 4px;
+  }
+  .selector-btn i {
+    width: 14px;
+    height: 14px;
+  }
   
   .examples-grid {
     grid-template-columns: 1fr;
@@ -1356,55 +1379,60 @@ body {
 /* Mascot Face & Cracks Styles */
 .calc-face {
   position: absolute;
-  top: -22px;
-  left: 24px;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 0;
+  pointer-events: none;
   z-index: 20;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 14px;
-  width: 90px;
-  height: 38px;
-  background: rgba(11, 15, 25, 0.85);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 19px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4), 0 0 10px rgba(139, 92, 246, 0.25);
-  backdrop-filter: blur(8px);
-  transition: all var(--transition-normal);
 }
 
 .eye {
-  width: 22px;
-  height: 22px;
+  width: 26px;
+  height: 26px;
   background: #ffffff;
   border-radius: 50%;
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 0 8px rgba(255, 255, 255, 0.3);
-  transition: all 0.15s ease;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.4);
+  transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.eye-left {
+  position: absolute;
+  top: -13px;
+  left: 32px;
+}
+
+.eye-right {
+  position: absolute;
+  top: -13px;
+  right: 32px;
 }
 
 .pupil {
-  width: 9px;
-  height: 9px;
+  width: 11px;
+  height: 11px;
   background: #0b0f19;
   border-radius: 50%;
   position: absolute;
   transition: transform 0.05s ease, width 0.15s ease, height 0.15s ease;
 }
 
-.mouth {
-  width: 20px;
-  height: 8px;
-  background: #ffffff;
-  border-radius: 0 0 10px 10px;
+/* Eyebrows for Mascot Face */
+.eye::before {
+  content: '';
   position: absolute;
-  bottom: 4px;
-  left: 50%;
-  transform: translateX(-50%);
-  transition: all 0.15s ease;
+  top: -6px;
+  width: 16px;
+  height: 3px;
+  background: #ffffff;
+  border-radius: 2px;
+  opacity: 0;
+  transition: all 0.2s ease;
+  box-shadow: 0 0 4px rgba(255, 255, 255, 0.3);
 }
 
 /* Eye Blink Animation */
@@ -1421,74 +1449,160 @@ body {
   }
 }
 
-/* Face State: Worried */
-.calc-face.state-worried .eye {
-  transform: scaleY(0.85);
-  box-shadow: 0 0 6px rgba(255, 255, 255, 0.2);
+/* Slanted angry eyebrows for terrified */
+.calc-face.state-terrified .eye::before {
+  opacity: 1;
+}
+.calc-face.state-terrified .eye-left::before {
+  transform: rotate(25deg);
+  left: -2px;
+}
+.calc-face.state-terrified .eye-right::before {
+  transform: rotate(-25deg);
+  right: -2px;
 }
 
-.calc-face.state-worried .pupil {
+/* Worried eyebrows */
+.calc-face.state-worried .eye::before {
+  opacity: 1;
+}
+.calc-face.state-worried .eye-left::before {
+  transform: rotate(-15deg);
+  left: -2px;
+}
+.calc-face.state-worried .eye-right::before {
+  transform: rotate(15deg);
+  right: -2px;
+}
+
+/* Happy curved eyes (^ _ ^) on petting */
+.calc-face.state-happy .eye {
+  height: 8px;
+  background: transparent;
+  box-shadow: none;
+  border: none;
+  border-top: 4px solid #10b981;
+  border-radius: 50% 50% 0 0;
+  transform: scale(1.5);
+}
+.calc-face.state-happy .pupil {
+  display: none;
+}
+
+/* Mascot Face State Customizations */
+.calc-face.state-suspicious .eye {
+  transform: scaleY(0.75);
+}
+
+.calc-face.state-terrified .pupil {
   width: 6px;
   height: 6px;
 }
 
-.calc-face.state-worried .mouth {
-  width: 16px;
-  height: 3px;
-  border-radius: 2px;
-  bottom: 8px;
-}
-
-/* Face State: Suspicious */
-.calc-face.state-suspicious .eye {
-  transform: rotate(-10deg);
-}
-
-.calc-face.state-suspicious .mouth {
-  width: 14px;
-  height: 4px;
-  border-radius: 2px 2px 6px 6px;
-  bottom: 6px;
-}
-
-/* Face State: Terrified */
-.calc-face.state-terrified {
-  animation: jitter 0.1s infinite alternate;
-}
-
-.calc-face.state-terrified .eye {
-  width: 24px;
-  height: 24px;
-  transform: scale(1.1);
-  box-shadow: 0 0 12px rgba(239, 68, 68, 0.5);
-  border: 1px solid rgba(239, 68, 68, 0.3);
-}
-
-.calc-face.state-terrified .pupil {
-  width: 4px;
-  height: 4px;
-}
-
-.calc-face.state-terrified .mouth {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  bottom: 2px;
-  background: #ef4444;
-  box-shadow: 0 0 8px rgba(239, 68, 68, 0.4);
-}
-
-@keyframes jitter {
-  0% { transform: translate(-1px, 1px) rotate(-1deg); }
-  100% { transform: translate(1px, -1px) rotate(1deg); }
-}
-
-/* Card Tremble when Terrified */
 .calc-card-terrified {
   animation: cardJitter 0.15s infinite !important;
   border-color: rgba(239, 68, 68, 0.3) !important;
   box-shadow: 0 0 35px rgba(239, 68, 68, 0.15) !important;
 }
+
+/* Mouth (input-wrapper) states based on parent state classes on #calc-card */
+#calc-card.state-suspicious .input-wrapper {
+  border-color: #f59e0b;
+  box-shadow: 0 0 15px rgba(245, 158, 11, 0.25);
+}
+#calc-card.state-worried .input-wrapper {
+  border-color: #f97316;
+  box-shadow: 0 0 20px rgba(249, 115, 22, 0.35);
+  transform: translateY(-2px);
+}
+#calc-card.state-terrified .input-wrapper {
+  border-color: #ef4444;
+  box-shadow: 0 0 25px rgba(239, 68, 68, 0.5);
+  background: rgba(239, 68, 68, 0.05);
+  animation: mouthQuiver 0.15s infinite alternate;
+}
+#calc-card.state-happy .input-wrapper {
+  border-color: #10b981;
+  box-shadow: 0 0 25px rgba(16, 185, 129, 0.5);
+  background: rgba(16, 185, 129, 0.05);
+  transform: scale(1.01);
+}
+
+@keyframes mouthQuiver {
+  0% { transform: translate(-1px, -1px); }
+  100% { transform: translate(1px, 1px); }
+}
+
+/* Speech Bubble */
+.speech-bubble {
+  position: absolute;
+  background: rgba(139, 92, 246, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  padding: 10px 16px;
+  border-radius: 16px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3), 0 0 10px rgba(139, 92, 246, 0.4);
+  z-index: 1000;
+  pointer-events: none;
+  white-space: nowrap;
+  animation: bubbleFloat 1.2s infinite alternate ease-in-out;
+  backdrop-filter: blur(8px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+#calc-speech-bubble {
+  bottom: calc(100% + 18px);
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+#hub-speech-bubble {
+  bottom: 70px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.speech-bubble::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border-width: 8px;
+  border-style: solid;
+  border-color: rgba(139, 92, 246, 0.95) transparent transparent transparent;
+}
+
+@keyframes bubbleFloat {
+  0% { transform: translate(-50%, 0); }
+  100% { transform: translate(-50%, -6px); }
+}
+
+/* Pet Particles (Hearts & Stars) */
+.pet-particle {
+  position: absolute;
+  font-size: 1.5rem;
+  pointer-events: none;
+  z-index: 1001;
+  animation: particleRiseFade 1.2s ease-out forwards;
+}
+
+@keyframes particleRiseFade {
+  0% {
+    transform: translateY(0) scale(0.5);
+    opacity: 1;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-90px) translateX(var(--x-offset, 0px)) scale(1.3);
+    opacity: 0;
+  }
+}
+
 
 @keyframes cardJitter {
   0% { transform: translate(0, 0); }
@@ -1527,7 +1641,7 @@ body {
   }
 }
 
-/* Floating Ghost Spirit */
+/* Floating Ghost Spirit: Cute and Smiling */
 .floating-ghost {
   position: fixed;
   z-index: 1005;
@@ -1547,10 +1661,34 @@ body {
   backdrop-filter: blur(4px);
 }
 
+.ghost-eyebrows {
+  display: flex;
+  justify-content: space-between;
+  width: 28px;
+  margin-bottom: 2px;
+}
+
+.ghost-eyebrows::before, .ghost-eyebrows::after {
+  content: '';
+  width: 9px;
+  height: 2px;
+  background: #ffffff;
+  display: inline-block;
+  opacity: 0.6;
+}
+
+.ghost-eyebrows::before {
+  transform: rotate(0deg);
+}
+
+.ghost-eyebrows::after {
+  transform: rotate(0deg);
+}
+
 .ghost-eyes {
   display: flex;
   gap: 12px;
-  margin-bottom: 6px;
+  margin-bottom: 4px;
 }
 
 .ghost-eyes::before, .ghost-eyes::after {
@@ -1563,9 +1701,9 @@ body {
 
 .ghost-mouth {
   width: 10px;
-  height: 10px;
+  height: 5px;
   background: #ffffff;
-  border-radius: 50%;
+  border-radius: 0 0 5px 5px; /* Smile */
   box-shadow: 0 0 4px rgba(255, 255, 255, 0.5);
 }
 
@@ -1580,44 +1718,135 @@ body {
   }
 }
 
-/* Hub Ghost Mascot */
+/* Hub Ghost Mascot: Upset Calculator Ghost (Gasparzinho de Calculadora) */
 .hub-ghost {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  position: relative;
+  width: 76px;
+  height: 96px; /* Taller to fit calculator body + tail */
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.25) 0%, rgba(99, 102, 241, 0.15) 100%);
+  border: 1.5px solid rgba(139, 92, 246, 0.45);
+  border-radius: 16px 16px 8px 8px; /* Rectangular but rounded at top */
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4), 0 0 20px rgba(139, 92, 246, 0.3), inset 0 0 10px rgba(255, 255, 255, 0.15);
+  padding: 10px 6px;
+  margin: 0 auto 16px auto;
+  animation: hubGhostFloat 4s infinite ease-in-out;
+  backdrop-filter: blur(8px);
+  transition: all var(--transition-normal);
+}
+
+/* Calculator Screen Accent on the Ghost */
+.hub-ghost::before {
+  content: '';
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  right: 6px;
+  height: 4px;
+  background: rgba(139, 92, 246, 0.4);
+  border-radius: 2px;
+  box-shadow: 0 0 6px rgba(139, 92, 246, 0.3);
+}
+
+/* Ghost Tail (Gasparzinho style) */
+.hub-ghost::after {
+  content: '';
+  position: absolute;
+  bottom: -20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 32px;
+  height: 22px;
+  background: linear-gradient(180deg, rgba(139, 92, 246, 0.25) 0%, rgba(139, 92, 246, 0) 100%);
+  clip-path: polygon(0% 0%, 100% 0%, 50% 100%);
+  filter: drop-shadow(0 4px 6px rgba(139, 92, 246, 0.2));
+}
+
+/* Calculator Button Outlines on Ghost's Belly */
+.hub-ghost-buttons {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  width: 44px;
+  margin-top: 24px;
+  opacity: 0.55;
+  transition: opacity 0.3s ease;
+}
+
+.hub-ghost-buttons span {
+  width: 12px;
+  height: 8px;
+  background: rgba(255, 255, 255, 0.15);
+  border: 0.5px solid rgba(255, 255, 255, 0.25);
+  border-radius: 2px;
+  box-shadow: inset 0 0 2px rgba(255, 255, 255, 0.1);
+}
+
+/* Eyes placement inside the Calculator Ghost */
+.hub-ghost .eyes-container {
   display: flex;
   justify-content: center;
   align-items: center;
   gap: 12px;
-  position: relative;
-  width: 80px;
-  height: 48px;
-  background: rgba(139, 92, 246, 0.25);
-  border: 1px solid rgba(139, 92, 246, 0.4);
-  border-radius: 24px 24px 8px 8px;
-  box-shadow: 0 0 15px rgba(139, 92, 246, 0.3);
-  padding: 4px;
-  margin: 0 auto 16px auto;
-  animation: hubGhostFloat 4s infinite ease-in-out;
-  backdrop-filter: blur(8px);
+  margin-top: 8px;
 }
 
 .hub-ghost .eye {
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
   background: #ffffff;
-  box-shadow: 0 0 6px rgba(255, 255, 255, 0.4);
+  border-radius: 50%;
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.5);
+  position: relative;
 }
 
 .hub-ghost .pupil {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   background: #0b0f19;
+  border-radius: 50%;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
 }
 
-.hub-ghost .mouth {
-  width: 12px;
-  height: 6px;
+/* Upset / Frowning Eyebrows on Hub Ghost */
+.hub-ghost .eye::before {
+  content: '';
+  position: absolute;
+  top: -4px;
+  width: 11px;
+  height: 2.5px;
   background: #ffffff;
-  border-radius: 0 0 6px 6px;
-  bottom: 8px;
+  border-radius: 1px;
+  transition: transform 0.2s ease;
+}
+
+.hub-ghost #hub-eye-left::before {
+  left: -1px;
+  transform: rotate(20deg); /* Angled downward to look angry/grumpy */
+}
+
+.hub-ghost #hub-eye-right::before {
+  right: -1px;
+  transform: rotate(-20deg);
+}
+
+/* Upset Mouth (Chateada) */
+.hub-ghost .mouth {
+  width: 10px;
+  height: 5px;
+  background: #ffffff;
+  border-radius: 5px 5px 0 0; /* Frown */
+  position: absolute;
+  top: 36px;
+  left: 50%;
+  transform: translateX(-50%);
+  box-shadow: 0 0 4px rgba(255, 255, 255, 0.4);
 }
 
 @keyframes hubGhostFloat {

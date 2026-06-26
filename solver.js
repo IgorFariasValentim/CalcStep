@@ -536,6 +536,158 @@ class CalcStepSolver {
     });
     return latex;
   }
+
+  /**
+   * Resolve uma expressão numérica geral passo a passo.
+   * @param {string} expr 
+   * @returns {Object} Passos de resolução e resultado final
+   */
+  static solveGeneral(expr) {
+    const steps = [];
+    const originalExpr = expr;
+    let current = expr;
+
+    // Check for variables like x, y, z
+    const variablesCheck = current.replace(/sin|cos|sqrt|ln|pi|e/gi, '').match(/[a-df-wz]/i);
+    const hasX = /x/i.test(current.replace(/sin|cos|sqrt|ln|pi|e/gi, ''));
+    if (variablesCheck || hasX) {
+      return {
+        error: "A Calculadora Geral resolve apenas expressões numéricas diretas. Para derivar ou integrar expressões com a variável 'x', utilize os botões 'Derivada' ou 'Integral' acima."
+      };
+    }
+
+    try {
+      // Step 1: Substituir Constantes
+      let step1Expr = current;
+      let hasConstants = /pi|e/i.test(current);
+      if (hasConstants) {
+        step1Expr = current
+          .replace(/pi/gi, '3.14159')
+          .replace(/\be\b/gi, '2.71828');
+        
+        steps.push({
+          title: 'Substituição de Constantes',
+          explanation: 'Substituímos as constantes matemáticas $\\pi$ e $e$ pelos seus respectivos valores aproximados:',
+          formula: '\\[ \\pi \\approx 3.14159 \\quad | \\quad e \\approx 2.71828 \\]',
+          latex: `${this.exprToLatexGeneral(current)} \\implies ${this.exprToLatexGeneral(step1Expr)}`,
+          rule: 'substitution'
+        });
+      }
+
+      // Step 2: Avaliar funções internas (sin, cos, sqrt, ln)
+      let step2Expr = step1Expr;
+      let hasFunctions = /sin|cos|sqrt|ln/i.test(step1Expr);
+      if (hasFunctions) {
+        let newExpr = step1Expr;
+        let match;
+        let loops = 0;
+        while ((match = newExpr.match(/(sin|cos|sqrt|ln)\(([^()]+)\)/i)) && loops < 10) {
+          loops++;
+          const fullFunc = match[0];
+          const funcName = match[1].toLowerCase();
+          const arg = match[2];
+          
+          let argVal;
+          try {
+            argVal = this.safeEvaluate(arg);
+          } catch(err) {
+            break;
+          }
+          
+          let result;
+          if (funcName === 'sin') result = Math.sin(argVal);
+          else if (funcName === 'cos') result = Math.cos(argVal);
+          else if (funcName === 'sqrt') result = Math.sqrt(argVal);
+          else if (funcName === 'ln') result = Math.log(argVal);
+          
+          // Round to 4 decimal places
+          result = Math.round(result * 10000) / 10000;
+          newExpr = newExpr.replace(fullFunc, result.toString());
+        }
+        
+        step2Expr = newExpr;
+        steps.push({
+          title: 'Resolução de Funções Especiais',
+          explanation: 'Calculamos os valores correspondentes para as funções trigonométricas, raízes ou logaritmos presentes:',
+          formula: '',
+          latex: `${this.exprToLatexGeneral(step1Expr)} \\implies ${this.exprToLatexGeneral(step2Expr)}`,
+          rule: 'functions'
+        });
+      }
+
+      // Step 3: Potências e Operações de Prioridade (Multiplicação / Divisão)
+      let step3Expr = step2Expr;
+      let hasPriority = /\^|\*|\//.test(step2Expr);
+      if (hasPriority) {
+        let finalVal = this.safeEvaluate(step2Expr);
+        finalVal = Math.round(finalVal * 10000) / 10000;
+        
+        steps.push({
+          title: 'Operações de Prioridade',
+          explanation: 'Calculamos as potências, multiplicações e divisões presentes na expressão:',
+          formula: '\\[ a^b \\quad \\rightarrow \\quad a \\times b \\quad \\rightarrow \\quad a \\div b \\]',
+          latex: `${this.exprToLatexGeneral(step2Expr)} \\implies ${finalVal}`,
+          rule: 'priority'
+        });
+        
+        step3Expr = finalVal.toString();
+      }
+
+      // Step 4: Resultado final
+      const finalResultVal = this.safeEvaluate(current);
+      const finalRounded = Math.round(finalResultVal * 10000) / 10000;
+
+      steps.push({
+        title: 'Resultado Final',
+        explanation: 'Obtemos o valor final da expressão numérica resolvida:',
+        formula: '',
+        latex: `${this.exprToLatexGeneral(originalExpr)} = ${finalRounded}`,
+        rule: 'final-result'
+      });
+
+      return {
+        steps: steps,
+        result: finalRounded.toString()
+      };
+
+    } catch (err) {
+      return {
+        error: "Não foi possível resolver a expressão. Por favor, verifique se a sintaxe e os parênteses estão corretos."
+      };
+    }
+  }
+
+  static safeEvaluate(str) {
+    const clean = str.toLowerCase().replace(/sin|cos|sqrt|ln|pi|e|\s+|\d+|\.|\+|\-|\*|\/|\(|\)|\^/g, '');
+    if (clean !== '') {
+      throw new Error("Caracteres não reconhecidos na expressão.");
+    }
+    
+    let jsStr = str
+      .replace(/pi/gi, 'Math.PI')
+      .replace(/\be\b/gi, 'Math.E')
+      .replace(/sin\(/gi, 'Math.sin(')
+      .replace(/cos\(/gi, 'Math.cos(')
+      .replace(/sqrt\(/gi, 'Math.sqrt(')
+      .replace(/ln\(/gi, 'Math.log(')
+      .replace(/\^/g, '**');
+
+    return Function('return (' + jsStr + ')')();
+  }
+
+  static exprToLatexGeneral(expr) {
+    return expr
+      .replace(/\s+/g, '')
+      .replace(/pi/gi, '\\pi')
+      .replace(/sqrt\((.*?)\)/gi, '\\sqrt{$1}')
+      .replace(/sin\((.*?)\)/gi, '\\sin\\left($1\\right)')
+      .replace(/cos\((.*?)\)/gi, '\\cos\\left($1\\right)')
+      .replace(/ln\((.*?)\)/gi, '\\ln\\left($1\\right)')
+      .replace(/\*/g, ' \\cdot ')
+      .replace(/\//g, ' \\div ')
+      .replace(/\^(\d+(\.\d+)?)/g, '^{$1}')
+      .replace(/\^(\((.*?)\))/g, '^{$2}');
+  }
 }
 
 // Exporta o solver para uso no navegador

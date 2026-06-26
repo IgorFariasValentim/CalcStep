@@ -8,10 +8,11 @@ document.addEventListener('DOMContentLoaded', () => {
   lucide.createIcons();
 
   // App State
-  let currentOperation = 'derive'; // 'derive' | 'integrate'
+  let currentOperation = 'general'; // 'general' | 'derive' | 'integrate'
   let isHubUnlocked = false;
 
   // DOM Elements
+  const btnGeneral = document.getElementById('btn-general');
   const btnDerive = document.getElementById('btn-derive');
   const btnIntegrate = document.getElementById('btn-integrate');
   const mathInput = document.getElementById('math-input');
@@ -44,7 +45,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const eyeRight = document.getElementById('eye-right');
   const pupilLeft = document.getElementById('pupil-left');
   const pupilRight = document.getElementById('pupil-right');
-  const calcMouth = document.getElementById('calc-mouth');
+
   const calcCracks = document.getElementById('calc-cracks');
   const hubGhost = document.getElementById('hub-ghost');
   const floatingGhost = document.getElementById('floating-ghost');
@@ -90,7 +91,21 @@ document.addEventListener('DOMContentLoaded', () => {
     currentOperation = op;
     const root = document.documentElement;
 
-    if (op === 'derive') {
+    if (op === 'general') {
+      btnGeneral.classList.add('active');
+      btnDerive.classList.remove('active');
+      btnIntegrate.classList.remove('active');
+      
+      inputPrefix.textContent = '';
+      inputSuffix.textContent = '';
+      mathInput.placeholder = 'Ex: 2 + 3 * sqrt(16)';
+      
+      // Update accent CSS variables to General color (Purple)
+      root.style.setProperty('--accent-color', 'var(--color-general)');
+      root.style.setProperty('--accent-glow', 'var(--color-general-glow)');
+      root.style.setProperty('--accent-gradient', 'var(--color-general-gradient)');
+    } else if (op === 'derive') {
+      btnGeneral.classList.remove('active');
       btnDerive.classList.add('active');
       btnIntegrate.classList.remove('active');
       
@@ -103,6 +118,7 @@ document.addEventListener('DOMContentLoaded', () => {
       root.style.setProperty('--accent-glow', 'var(--color-derive-glow)');
       root.style.setProperty('--accent-gradient', 'var(--color-derive-gradient)');
     } else {
+      btnGeneral.classList.remove('active');
       btnDerive.classList.remove('active');
       btnIntegrate.classList.add('active');
       
@@ -119,6 +135,7 @@ document.addEventListener('DOMContentLoaded', () => {
     updateInputPreview();
   }
 
+  btnGeneral.addEventListener('click', () => setOperation('general'));
   btnDerive.addEventListener('click', () => setOperation('derive'));
   btnIntegrate.addEventListener('click', () => setOperation('integrate'));
 
@@ -179,10 +196,14 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     try {
-      let latexExpr = CalcStepSolver.exprToLatex(val);
+      let latexExpr = currentOperation === 'general'
+        ? CalcStepSolver.exprToLatexGeneral(val)
+        : CalcStepSolver.exprToLatex(val);
       let fullLatex = '';
       
-      if (currentOperation === 'derive') {
+      if (currentOperation === 'general') {
+        fullLatex = latexExpr;
+      } else if (currentOperation === 'derive') {
         fullLatex = `\\frac{d}{dx}\\left(${latexExpr}\\right)`;
       } else {
         fullLatex = `\\int \\left(${latexExpr}\\right) \\, dx`;
@@ -226,10 +247,27 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let solution = null;
     try {
-      if (currentOperation === 'derive') {
+      if (currentOperation === 'general') {
+        solution = CalcStepSolver.solveGeneral(expr);
+      } else if (currentOperation === 'derive') {
         solution = CalcStepSolver.solveDerivative(expr);
       } else {
         solution = CalcStepSolver.solveIntegral(expr);
+      }
+
+      if (solution.error) {
+        stepsContainer.innerHTML = `
+          <div class="step-card" style="border-left-color: var(--error); border-left-width: 4px; border-left-style: solid;">
+            <div class="step-header">
+              <span class="step-number" style="background: rgba(239, 68, 68, 0.15); color: var(--error);">Aviso</span>
+              <span class="step-title">Expressão Não Suportada</span>
+            </div>
+            <div class="step-explanation">
+              ${solution.error}
+            </div>
+          </div>
+        `;
+        return;
       }
 
       solution.steps.forEach((step, idx) => {
@@ -355,6 +393,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Graph Plotter
   function plotGraph(expr, resultLatex, mode) {
+    const graphCard = canvas.closest('.graph-card');
+    if (mode === 'general') {
+      if (graphCard) graphCard.style.display = 'none';
+      return;
+    } else {
+      if (graphCard) graphCard.style.display = 'block';
+    }
+
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
     canvas.width = rect.width * dpr;
@@ -509,8 +555,136 @@ document.addEventListener('DOMContentLoaded', () => {
   // EASTER EGG & SHATTER PHYSICS CONTROLLER
   // ==========================================
 
-  // Mascot Face Logic
+  // Mascot Face & Speech Logic
   let currentFaceState = 'normal';
+
+  // Petting states
+  let lastCursorX = null;
+  let lastDirection = 0;
+  let directionChangeCount = 0;
+  let lastDirectionChangeTime = 0;
+  let isHappy = false;
+  let happyTimeout = null;
+
+  // Speech bubble elements and phrases
+  const speechBubble = document.getElementById('calc-speech-bubble');
+  const hubSpeechBubble = document.getElementById('hub-speech-bubble');
+  let lastSpeechTime = 0;
+  let currentSpeechType = '';
+
+  const mercyPhrases = [
+    "Por favor, não me quebre! 😭🙏",
+    "Tenha piedade! Eu calculo tudo certo! 🥺",
+    "Misericórdia! Eu amo resolver derivadas! 💔",
+    "Não faça isso, eu tenho família! 😭",
+    "Piedade, mestre! 🥺🙏"
+  ];
+
+  const happyPhrases = [
+    "Hmm... Que gostoso! 😊",
+    "Hehehe, isso faz cócegas! 💚",
+    "Assim eu calculo até mais rápido! ✨",
+    "Você é tão gentil! 🥰"
+  ];
+
+  const indignantPhrases = [
+    "Ainda estou chateado com você... 😤",
+    "Precisava ter quebrado minha carcaça física? 😒",
+    "Agora sou um fantasma sábio, mas sem corpo! 👻",
+    "Não fale comigo, estou calculando sua audácia. 📐",
+    "Se você me consertar eu te perdoo! 🥺🔧"
+  ];
+
+  function showSpeechBubble(type) {
+    if (!speechBubble) return;
+    const now = Date.now();
+    if (type === currentSpeechType && now - lastSpeechTime < 1500) {
+      speechBubble.style.display = 'block';
+      speechBubble.style.opacity = '1';
+      return;
+    }
+
+    let text = '';
+    if (type === 'mercy') {
+      text = mercyPhrases[Math.floor(Math.random() * mercyPhrases.length)];
+    } else if (type === 'happy') {
+      text = happyPhrases[Math.floor(Math.random() * happyPhrases.length)];
+    }
+
+    speechBubble.innerText = text;
+    speechBubble.style.display = 'block';
+    speechBubble.style.opacity = '1';
+    lastSpeechTime = now;
+    currentSpeechType = type;
+  }
+
+  function hideSpeechBubble() {
+    if (speechBubble) {
+      speechBubble.style.opacity = '0';
+      setTimeout(() => {
+        if (speechBubble.style.opacity === '0') {
+          speechBubble.style.display = 'none';
+        }
+      }, 250);
+    }
+    currentSpeechType = '';
+  }
+
+  let lastHubSpeechTime = 0;
+  function showHubSpeechBubble() {
+    if (!hubSpeechBubble) return;
+    const now = Date.now();
+    if (now - lastHubSpeechTime > 3000 || hubSpeechBubble.style.display === 'none') {
+      const text = indignantPhrases[Math.floor(Math.random() * indignantPhrases.length)];
+      hubSpeechBubble.innerText = text;
+      hubSpeechBubble.style.display = 'block';
+      hubSpeechBubble.style.opacity = '1';
+      lastHubSpeechTime = now;
+    }
+  }
+
+  function hideHubSpeechBubble() {
+    if (hubSpeechBubble) {
+      hubSpeechBubble.style.opacity = '0';
+      setTimeout(() => {
+        if (hubSpeechBubble.style.opacity === '0') {
+          hubSpeechBubble.style.display = 'none';
+        }
+      }, 250);
+    }
+  }
+
+  function spawnPetParticle() {
+    const cardRect = calcCard.getBoundingClientRect();
+    const particle = document.createElement('div');
+    particle.className = 'pet-particle';
+    const emojis = ['❤️', '✨', '💖', '🥰', '⭐'];
+    particle.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+    
+    const randomOffset = (Math.random() - 0.5) * 120;
+    particle.style.left = `${cardRect.width / 2 + randomOffset}px`;
+    particle.style.top = `10px`;
+    particle.style.setProperty('--x-offset', `${(Math.random() - 0.5) * 60}px`);
+    
+    calcCard.appendChild(particle);
+    setTimeout(() => {
+      particle.remove();
+    }, 1200);
+  }
+
+  function triggerHappyPetState() {
+    isHappy = true;
+    directionChangeCount = 0;
+    
+    spawnPetParticle();
+    showSpeechBubble('happy');
+
+    if (happyTimeout) clearTimeout(happyTimeout);
+    happyTimeout = setTimeout(() => {
+      isHappy = false;
+      hideSpeechBubble();
+    }, 2500);
+  }
 
   function updateMascotFace(cursorX, cursorY) {
     if (isHubUnlocked) {
@@ -534,6 +708,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
           pupil.style.transform = `translate(${pupilX}px, ${pupilY}px)`;
         });
+
+        // Hub ghost hover speech check
+        const ghRect = hubGhost.getBoundingClientRect();
+        const dxG = cursorX - (ghRect.left + ghRect.width / 2);
+        const dyG = cursorY - (ghRect.top + ghRect.height / 2);
+        const gDist = Math.sqrt(dxG*dxG + dyG*dyG);
+        if (gDist < 120) {
+          showHubSpeechBubble();
+        } else {
+          hideHubSpeechBubble();
+        }
       }
       return;
     }
@@ -564,9 +749,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // Distance calculation from hammer to face
-    const faceRect = calcFace.getBoundingClientRect();
-    const faceCenterX = faceRect.left + faceRect.width / 2;
-    const faceCenterY = faceRect.top + faceRect.height / 2;
+    const cardRect = calcCard.getBoundingClientRect();
+    const faceCenterX = cardRect.left + cardRect.width / 2;
+    const faceCenterY = cardRect.top + 20;
 
     let hammerX = cursorX;
     let hammerY = cursorY;
@@ -586,12 +771,18 @@ document.addEventListener('DOMContentLoaded', () => {
     if (isDraggingHammer) {
       if (hammerDistance < 180) {
         nextState = 'terrified';
+        showSpeechBubble('mercy');
       } else if (hammerDistance < 380) {
         nextState = 'worried';
+        showSpeechBubble('mercy');
       } else {
         nextState = 'suspicious';
+        hideSpeechBubble();
       }
+    } else if (isHappy) {
+      nextState = 'happy';
     } else {
+      hideSpeechBubble();
       const dxCursor = cursorX - faceCenterX;
       const dyCursor = cursorY - faceCenterY;
       const cursorDistance = Math.sqrt(dxCursor*dxCursor + dyCursor*dyCursor);
@@ -603,23 +794,71 @@ document.addEventListener('DOMContentLoaded', () => {
     if (nextState !== currentFaceState) {
       currentFaceState = nextState;
       
-      calcFace.classList.remove('state-worried', 'state-suspicious', 'state-terrified');
+      calcFace.classList.remove('state-worried', 'state-suspicious', 'state-terrified', 'state-happy');
       calcCard.classList.remove('calc-card-terrified');
+      calcCard.classList.remove('state-worried', 'state-suspicious', 'state-terrified', 'state-happy');
 
       if (currentFaceState === 'worried') {
         calcFace.classList.add('state-worried');
+        calcCard.classList.add('state-worried');
       } else if (currentFaceState === 'suspicious') {
         calcFace.classList.add('state-suspicious');
+        calcCard.classList.add('state-suspicious');
       } else if (currentFaceState === 'terrified') {
         calcFace.classList.add('state-terrified');
+        calcCard.classList.add('state-terrified');
         calcCard.classList.add('calc-card-terrified');
+      } else if (currentFaceState === 'happy') {
+        calcFace.classList.add('state-happy');
+        calcCard.classList.add('state-happy');
       }
     }
   }
 
-  // Mouse tracking listener
+  // Mouse tracking listener with petting logic
   window.addEventListener('mousemove', (e) => {
     updateMascotFace(e.clientX, e.clientY);
+
+    // Petting detection
+    if (!isHubUnlocked && !isDraggingHammer) {
+      const cardRect = calcCard.getBoundingClientRect();
+      const pettingZoneHeight = 70;
+      if (
+        e.clientX >= cardRect.left &&
+        e.clientX <= cardRect.right &&
+        e.clientY >= cardRect.top - 20 &&
+        e.clientY <= cardRect.top + pettingZoneHeight
+      ) {
+        if (lastCursorX !== null) {
+          const dx = e.clientX - lastCursorX;
+          if (Math.abs(dx) > 2) {
+            const currentDirection = dx > 0 ? 1 : -1;
+            if (lastDirection !== 0 && currentDirection !== lastDirection) {
+              const now = Date.now();
+              if (now - lastDirectionChangeTime < 700) {
+                directionChangeCount++;
+                if (directionChangeCount >= 3) {
+                  triggerHappyPetState();
+                }
+              } else {
+                directionChangeCount = 1;
+              }
+              lastDirectionChangeTime = now;
+            }
+            lastDirection = currentDirection;
+          }
+        }
+        lastCursorX = e.clientX;
+      } else {
+        lastCursorX = null;
+        lastDirection = 0;
+        directionChangeCount = 0;
+      }
+    } else {
+      lastCursorX = null;
+      lastDirection = 0;
+      directionChangeCount = 0;
+    }
   });
 
   // Blink Loop
@@ -723,6 +962,9 @@ document.addEventListener('DOMContentLoaded', () => {
   // Repair/Rebuild click handler
   secretRepair.addEventListener('click', () => {
     isHubUnlocked = false;
+    isHappy = false;
+    hideSpeechBubble();
+    hideHubSpeechBubble();
     
     // Hide everything
     hideAllViews();
@@ -733,14 +975,10 @@ document.addEventListener('DOMContentLoaded', () => {
     // Hide cracks and reset face state
     calcCracks.style.display = 'none';
     currentFaceState = 'normal';
-    calcFace.classList.remove('state-worried', 'state-suspicious', 'state-terrified');
-    calcCard.classList.remove('calc-card-terrified');
+    calcFace.classList.remove('state-worried', 'state-suspicious', 'state-terrified', 'state-happy');
+    calcCard.classList.remove('calc-card-terrified', 'state-worried', 'state-suspicious', 'state-terrified', 'state-happy');
     pupilLeft.style.transform = '';
     pupilRight.style.transform = '';
-    calcMouth.style.background = '';
-    calcMouth.style.borderRadius = '';
-    calcMouth.style.width = '';
-    calcMouth.style.height = '';
 
     // Animate calc card reconstruction
     calcCard.style.display = 'flex';
@@ -766,16 +1004,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function triggerShatterEffect() {
     isHubUnlocked = true;
+    hideSpeechBubble();
     
     // Freeze face in shock
-    calcFace.classList.remove('state-worried', 'state-suspicious');
+    calcFace.classList.remove('state-worried', 'state-suspicious', 'state-happy');
     calcFace.classList.add('state-terrified');
     pupilLeft.style.transform = 'scale(0.8)';
     pupilRight.style.transform = 'scale(0.8)';
-    calcMouth.style.background = '#ef4444';
-    calcMouth.style.borderRadius = '50%';
-    calcMouth.style.width = '14px';
-    calcMouth.style.height = '14px';
 
     // Show cracks instantly
     calcCracks.style.display = 'block';
