@@ -28,6 +28,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const stepsContainer = document.getElementById('steps-container');
   const exampleChips = document.querySelectorAll('.example-chip');
   const ruleTooltip = document.getElementById('rule-tooltip');
+  const finalResultCard = document.querySelector('.final-result-card');
+  const finalResultValue = document.getElementById('final-result-value');
   
   // Graph Elements
   const canvas = document.getElementById('graph-canvas');
@@ -256,6 +258,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       if (solution.error) {
+        finalResultCard.style.display = 'none';
         stepsContainer.innerHTML = `
           <div class="step-card" style="border-left-color: var(--error); border-left-width: 4px; border-left-style: solid;">
             <div class="step-header">
@@ -270,6 +273,18 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
+      // Display Final Result Card
+      finalResultCard.style.display = 'flex';
+      let finalResultLatex = '';
+      if (currentOperation === 'general') {
+        finalResultLatex = solution.result;
+      } else if (currentOperation === 'derive') {
+        finalResultLatex = `f'(x) = ${solution.result}`;
+      } else {
+        finalResultLatex = `F(x) = ${solution.result}`;
+      }
+      renderKatexSecurely(finalResultLatex, finalResultValue);
+
       solution.steps.forEach((step, idx) => {
         const card = createStepCard(step, idx + 1);
         card.style.animationDelay = `${idx * 0.25}s`;
@@ -279,7 +294,7 @@ document.addEventListener('DOMContentLoaded', () => {
       document.querySelectorAll('.step-result-math, .step-formula').forEach(el => {
         const latex = el.getAttribute('data-latex');
         if (latex) {
-          katex.render(latex, el, { displayMode: true, throwOnError: false });
+          renderKatexSecurely(latex, el);
         }
       });
 
@@ -288,6 +303,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     } catch (err) {
       console.error(err);
+      finalResultCard.style.display = 'none';
       stepsContainer.innerHTML = `
         <div class="step-card" style="border-left-color: var(--error)">
           <div class="step-header">
@@ -355,7 +371,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('tooltip-description').textContent = rule.description;
 
     const mathEl = document.getElementById('tooltip-formula');
-    katex.render(rule.formula, mathEl, { throwOnError: false });
+    renderKatexSecurely(rule.formula, mathEl, { throwOnError: false, displayMode: true });
 
     ruleTooltip.style.display = 'block';
     
@@ -371,6 +387,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function hideTooltip() {
     ruleTooltip.style.display = 'none';
+  }
+
+  function renderKatexSecurely(latex, element, options = { displayMode: true, throwOnError: false }) {
+    let clean = latex.trim();
+    if (clean.startsWith('\\[') && clean.endsWith('\\]')) {
+      clean = clean.substring(2, clean.length - 2).trim();
+    } else if (clean.startsWith('$$') && clean.endsWith('$$')) {
+      clean = clean.substring(2, clean.length - 2).trim();
+    }
+    katex.render(clean, element, options);
   }
 
   window.addEventListener('scroll', hideTooltip);
@@ -1388,7 +1414,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Render KaTeX Math in physics
     document.querySelectorAll('#physics-steps .step-result-math, #physics-steps .step-formula').forEach(el => {
       const l = el.getAttribute('data-latex');
-      if (l) katex.render(l, el, { displayMode: true, throwOnError: false });
+      if (l) renderKatexSecurely(l, el);
     });
   }
 
@@ -1586,7 +1612,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     document.querySelectorAll('#astro-steps .step-result-math, #astro-steps .step-formula').forEach(el => {
       const l = el.getAttribute('data-latex');
-      if (l) katex.render(l, el, { displayMode: true, throwOnError: false });
+      if (l) renderKatexSecurely(l, el);
     });
   }
 
