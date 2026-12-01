@@ -690,7 +690,10 @@ class CalcStepSolver {
   }
 }
 
-// Exporta o solver para uso no navegador
+// Exporta o solver para uso no navegador e em testes Node.js
 if (typeof window !== 'undefined') {
   window.CalcStepSolver = CalcStepSolver;
+}
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = CalcStepSolver;
 }
