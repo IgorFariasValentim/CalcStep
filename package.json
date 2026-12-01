@@ -1,0 +1,9 @@
+{
+  "name": "calcstep",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Resolvedor de matemática passo a passo (derivadas, integrais e expressões).",
+  "scripts": {
+    "test": "node --test tests/solver.test.js"
+  }
+}
